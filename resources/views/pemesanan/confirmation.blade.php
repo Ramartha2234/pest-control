@@ -17,7 +17,7 @@
 
             <h1 class="text-2xl font-black text-slate-900 tracking-tight">Pemesanan Anda Berhasil Dicatat!</h1>
             <p class="text-xs text-slate-500 mt-2 max-w-md mx-auto leading-relaxed">
-                Terima kasih atas kepercayaan Anda kepada CV. Ambius Indonesia. Data survei Anda telah masuk antrean verifikasi teknisi.
+                Terima kasih atas kepercayaan Anda kepada CV. Ambius Indonesia. Data survei Anda telah masuk antrean verifikasi admin.
             </p>
 
             {{-- Flash Messages --}}

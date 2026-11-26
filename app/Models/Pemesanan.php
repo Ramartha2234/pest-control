@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\StatusPelunasan;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -326,6 +327,72 @@ class Pemesanan extends Model
     }
 
     /**
+     * Scope pemesanan aktif yang membutuhkan tindakan perbaikan teknisi (pengajuan terakhir ditolak admin).
+     */
+    public function scopePerluTindakanTeknisi(Builder $query): Builder
+    {
+        $pemesananTable = $this->getTable();
+        $buktiKehadiranTable = (new BuktiKehadiran)->getTable();
+        $hasilSurveiTable = (new HasilSurvei)->getTable();
+        $workOrderTable = (new WorkOrder)->getTable();
+        $buktiPembayaranTable = (new BuktiPembayaran)->getTable();
+
+        return $query
+            ->whereNotIn("{$pemesananTable}.status_pengerjaan", ['Done', 'Cancel'])
+            ->where(function (Builder $sub) use (
+                $buktiKehadiranTable,
+                $hasilSurveiTable,
+                $workOrderTable,
+                $buktiPembayaranTable
+            ) {
+                $sub->whereHas('buktiKehadirans', function (Builder $q) use ($buktiKehadiranTable) {
+                    $q->where("{$buktiKehadiranTable}.jenis_kehadiran", 'Survei')
+                        ->where("{$buktiKehadiranTable}.status_verifikasi", 'Ditolak')
+                        ->where("{$buktiKehadiranTable}.id_bukti_kehadiran", function ($maxQuery) use ($buktiKehadiranTable) {
+                            $maxQuery->selectRaw('MAX(bk_survei.id_bukti_kehadiran)')
+                                ->from("{$buktiKehadiranTable} as bk_survei")
+                                ->whereColumn('bk_survei.id_pemesanan', "{$buktiKehadiranTable}.id_pemesanan")
+                                ->where('bk_survei.jenis_kehadiran', 'Survei');
+                        });
+                })
+                    ->orWhereHas('hasilSurveis', function (Builder $q) use ($hasilSurveiTable) {
+                        $q->where("{$hasilSurveiTable}.status_verifikasi", 'Ditolak')
+                            ->where("{$hasilSurveiTable}.id_hasil_survei", function ($maxQuery) use ($hasilSurveiTable) {
+                                $maxQuery->selectRaw('MAX(hs_latest.id_hasil_survei)')
+                                    ->from("{$hasilSurveiTable} as hs_latest")
+                                    ->whereColumn('hs_latest.id_pemesanan', "{$hasilSurveiTable}.id_pemesanan");
+                            });
+                    })
+                    ->orWhereHas('buktiKehadirans', function (Builder $q) use ($buktiKehadiranTable) {
+                        $q->where("{$buktiKehadiranTable}.jenis_kehadiran", 'Pengerjaan')
+                            ->where("{$buktiKehadiranTable}.status_verifikasi", 'Ditolak')
+                            ->where("{$buktiKehadiranTable}.id_bukti_kehadiran", function ($maxQuery) use ($buktiKehadiranTable) {
+                                $maxQuery->selectRaw('MAX(bk_kerja.id_bukti_kehadiran)')
+                                    ->from("{$buktiKehadiranTable} as bk_kerja")
+                                    ->whereColumn('bk_kerja.id_pemesanan', "{$buktiKehadiranTable}.id_pemesanan")
+                                    ->where('bk_kerja.jenis_kehadiran', 'Pengerjaan');
+                            });
+                    })
+                    ->orWhereHas('workOrders', function (Builder $q) use ($workOrderTable) {
+                        $q->where("{$workOrderTable}.status_verifikasi", 'Ditolak')
+                            ->where("{$workOrderTable}.id_wo", function ($maxQuery) use ($workOrderTable) {
+                                $maxQuery->selectRaw('MAX(wo_latest.id_wo)')
+                                    ->from("{$workOrderTable} as wo_latest")
+                                    ->whereColumn('wo_latest.id_pemesanan', "{$workOrderTable}.id_pemesanan");
+                            });
+                    })
+                    ->orWhereHas('buktiPembayarans', function (Builder $q) use ($buktiPembayaranTable) {
+                        $q->where("{$buktiPembayaranTable}.status_verifikasi", 'Ditolak')
+                            ->where("{$buktiPembayaranTable}.id_bukti_pembayaran", function ($maxQuery) use ($buktiPembayaranTable) {
+                                $maxQuery->selectRaw('MAX(bp_latest.id_bukti_pembayaran)')
+                                    ->from("{$buktiPembayaranTable} as bp_latest")
+                                    ->whereColumn('bp_latest.id_pemesanan', "{$buktiPembayaranTable}.id_pemesanan");
+                            });
+                    });
+            });
+    }
+
+    /**
      * Cek apakah pemesanan ini membutuhkan tindakan segera dari teknisi (misal pengajuan ditolak admin).
      */
     public function perluTindakanTeknisi(): bool
@@ -339,6 +406,37 @@ class Pemesanan extends Model
             || $this->latestBuktiPengerjaan()?->status_verifikasi === 'Ditolak'
             || $this->latestWorkOrder()?->status_verifikasi === 'Ditolak'
             || $this->latestBuktiPembayaran()?->status_verifikasi === 'Ditolak';
+    }
+
+    /**
+     * Mendapatkan nomor tahap pertama (1-4) yang berstatus Ditolak untuk navigasi langsung (#tahap-X).
+     */
+    public function tahapDitolakPertama(): ?int
+    {
+        if ($this->status_pengerjaan === 'Cancel' || $this->status_pengerjaan === 'Done') {
+            return null;
+        }
+
+        if ($this->latestBuktiSurvei()?->status_verifikasi === 'Ditolak') {
+            return 1;
+        }
+
+        if ($this->latestHasilSurvei()?->status_verifikasi === 'Ditolak') {
+            return 2;
+        }
+
+        if ($this->latestBuktiPengerjaan()?->status_verifikasi === 'Ditolak') {
+            return 3;
+        }
+
+        if (
+            $this->latestWorkOrder()?->status_verifikasi === 'Ditolak'
+            || $this->latestBuktiPembayaran()?->status_verifikasi === 'Ditolak'
+        ) {
+            return 4;
+        }
+
+        return null;
     }
 
     /**

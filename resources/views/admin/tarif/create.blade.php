@@ -14,7 +14,7 @@
     <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
         <h3 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-3">Formulir Tarif Layanan Baru</h3>
 
-        <form action="{{ route('admin.tarif.store') }}" method="POST" class="mt-6 space-y-5">
+        <form id="form-tambah-tarif" action="{{ route('admin.tarif.store') }}" method="POST" class="mt-6 space-y-5">
             @csrf
 
             <div>
@@ -71,11 +71,170 @@
                 <a href="{{ route('admin.tarif.index') }}" class="rounded-xl border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition">
                     Batal
                 </a>
-                <button type="submit" class="rounded-xl bg-primary-600 hover:bg-primary-700 px-6 py-2.5 text-sm font-bold text-white shadow-sm transition">
+                <button type="button"
+                        id="btn-trigger-simpan-tarif"
+                        onclick="confirmSimpanTarif()"
+                        class="rounded-xl bg-primary-600 hover:bg-primary-700 px-6 py-2.5 text-sm font-bold text-white shadow-sm transition cursor-pointer hover:scale-[1.01] active:scale-95">
                     Simpan Tarif Baru
                 </button>
             </div>
         </form>
     </div>
 </div>
+
+{{-- MODAL DECISION KONFIRMASI: TAMBAH TARIF LAYANAN --}}
+<div id="modal-confirm-tarif"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="modal-tarif-title"
+     class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-slate-100 space-y-5 animate-in fade-in duration-200" onclick="event.stopPropagation()">
+        <div class="flex items-start gap-4">
+            <div class="h-12 w-12 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center shrink-0">
+                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                </svg>
+            </div>
+            <div>
+                <h3 id="modal-tarif-title" class="text-base font-extrabold text-gray-900">
+                    Konfirmasi Tambah Tarif Layanan
+                </h3>
+                <p class="text-xs text-gray-500 mt-1 leading-relaxed">
+                    Apakah Anda yakin ingin menambahkan tarif layanan baru ini ke dalam katalog publik?
+                </p>
+            </div>
+        </div>
+
+        {{-- Ringkasan Data Tarif --}}
+        <div class="rounded-xl bg-gray-50 border border-gray-100 p-4 space-y-2 text-xs">
+            <div class="flex justify-between items-center border-b border-gray-200/60 pb-2">
+                <span class="text-gray-500 font-medium">Jenis Layanan:</span>
+                <span id="modal-preview-jenis" class="font-bold text-gray-900 text-right">-</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-gray-200/60 pb-2">
+                <span class="text-gray-500 font-medium">Kategori Properti:</span>
+                <span id="modal-preview-properti" class="font-semibold text-gray-700 text-right">-</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-gray-200/60 pb-2">
+                <span class="text-gray-500 font-medium">Nama Paket:</span>
+                <span id="modal-preview-paket" class="font-semibold text-gray-700 text-right">-</span>
+            </div>
+            <div class="flex justify-between items-center border-b border-gray-200/60 pb-2">
+                <span class="text-gray-500 font-medium">Tarif Dasar:</span>
+                <span id="modal-preview-tarif" class="font-extrabold text-emerald-700 text-right">-</span>
+            </div>
+            <div class="flex justify-between items-center pt-0.5">
+                <span class="text-gray-500 font-medium">Status Tampil:</span>
+                <span id="modal-preview-status" class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 border border-emerald-200">
+                    Aktif
+                </span>
+            </div>
+        </div>
+
+        {{-- Tombol Aksi Konfirmasi (Batal / Ya, Simpan) --}}
+        <div class="flex items-center justify-end gap-3 pt-3 border-t border-gray-100">
+            <button type="button"
+                    onclick="closeConfirmTarifModal()"
+                    class="rounded-xl border border-gray-300 px-5 py-2.5 text-xs font-bold text-gray-700 hover:bg-gray-100 transition cursor-pointer">
+                Batal
+            </button>
+            <button type="button"
+                    id="btn-confirm-submit-tarif"
+                    onclick="submitTarifForm()"
+                    class="rounded-xl bg-primary-600 hover:bg-primary-700 px-6 py-2.5 text-xs font-bold text-white shadow-md transition hover:scale-[1.01] active:scale-95 flex items-center gap-1.5 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span id="btn-confirm-submit-tarif-text">Ya, Simpan Tarif Baru</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function confirmSimpanTarif() {
+        const form = document.getElementById('form-tambah-tarif');
+        if (!form) return;
+
+        // Validasi form HTML5
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        const jenisInput = document.getElementById('jenis_layanan');
+        const propertiInput = document.getElementById('jenis_properti');
+        const paketInput = document.getElementById('nama_paket');
+        const tarifInput = document.getElementById('tarif_dasar');
+        const satuanInput = document.getElementById('satuan');
+        const statusInput = document.getElementById('status_aktif');
+
+        const jenisVal = jenisInput?.value.trim() || '-';
+        const propertiVal = propertiInput?.value ? propertiInput.options[propertiInput.selectedIndex].text : 'Semua Properti';
+        const paketVal = paketInput?.value.trim() || 'Paket Standar';
+        const tarifVal = parseInt(tarifInput?.value || 0, 10).toLocaleString('id-ID');
+        const satuanVal = satuanInput?.value.trim() || 'm2';
+
+        document.getElementById('modal-preview-jenis').textContent = jenisVal;
+        document.getElementById('modal-preview-properti').textContent = propertiVal;
+        document.getElementById('modal-preview-paket').textContent = paketVal;
+        document.getElementById('modal-preview-tarif').textContent = 'Rp ' + tarifVal + ' / ' + satuanVal;
+
+        const statusEl = document.getElementById('modal-preview-status');
+        if (statusEl) {
+            if (statusInput && statusInput.checked) {
+                statusEl.textContent = 'Aktif (Tampil di Form)';
+                statusEl.className = 'inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 border border-emerald-200';
+            } else {
+                statusEl.textContent = 'Non-Aktif (Disembunyikan)';
+                statusEl.className = 'inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-0.5 text-[11px] font-bold text-gray-700 border border-gray-200';
+            }
+        }
+
+        const modal = document.getElementById('modal-confirm-tarif');
+        if (modal) {
+            modal.classList.remove('hidden');
+        }
+    }
+
+    function closeConfirmTarifModal() {
+        const modal = document.getElementById('modal-confirm-tarif');
+        if (modal) {
+            modal.classList.add('hidden');
+        }
+    }
+
+    function submitTarifForm() {
+        const form = document.getElementById('form-tambah-tarif');
+        const submitBtn = document.getElementById('btn-confirm-submit-tarif');
+        const submitText = document.getElementById('btn-confirm-submit-tarif-text');
+
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
+        }
+        if (submitText) {
+            submitText.textContent = 'Menyimpan...';
+        }
+
+        if (form) {
+            form.submit();
+        }
+    }
+
+    document.getElementById('modal-confirm-tarif')?.addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeConfirmTarifModal();
+        }
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            const modal = document.getElementById('modal-confirm-tarif');
+            if (modal && !modal.classList.contains('hidden')) {
+                closeConfirmTarifModal();
+            }
+        }
+    });
+</script>
 @endsection

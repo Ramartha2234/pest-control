@@ -30,7 +30,7 @@
             <h3 class="text-sm font-black text-rose-900">Perhatian: Ada {{ $countPerluTindakan }} Pengajuan Ditolak!</h3>
             <p class="text-xs text-rose-700 mt-0.5">Admin menolak bukti foto / hasil survei / dokumen WO / bukti bayar. Harap segera periksa dan unggah ulang.</p>
             <div class="mt-2.5">
-                <a href="{{ route('teknisi.tugas') }}" class="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-rose-700 transition">
+                <a href="{{ route('teknisi.tugas', ['status' => 'Perlu-Aksi']) }}" class="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-rose-700 transition">
                     Lihat Tugas yang Ditolak &rarr;
                 </a>
             </div>
@@ -47,11 +47,19 @@
         </div>
 
         {{-- 2. Perlu Tindakan --}}
-        <div class="rounded-2xl border {{ $countPerluTindakan > 0 ? 'border-rose-300 bg-rose-50/50' : 'border-slate-200 bg-white' }} p-3.5 sm:p-4 text-center shadow-sm">
-            <span class="block text-[11px] font-bold uppercase tracking-wider text-rose-600">Perlu Aksi</span>
-            <div class="text-2xl sm:text-3xl font-black text-rose-600 mt-1">{{ $countPerluTindakan }}</div>
-            <span class="block text-[10px] text-slate-400 mt-0.5 font-medium">Revisi Ditolak</span>
-        </div>
+        @if ($countPerluTindakan > 0)
+            <a href="{{ route('teknisi.tugas', ['status' => 'Perlu-Aksi']) }}" class="block rounded-2xl border border-rose-300 bg-rose-50/50 hover:bg-rose-50 hover:border-rose-400 hover:shadow-md p-3.5 sm:p-4 text-center shadow-sm transition">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-rose-600">Perlu Aksi</span>
+                <div class="text-2xl sm:text-3xl font-black text-rose-600 mt-1">{{ $countPerluTindakan }}</div>
+                <span class="block text-[10px] text-slate-400 mt-0.5 font-medium">Revisi Ditolak</span>
+            </a>
+        @else
+            <div class="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 text-center shadow-sm">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-rose-600">Perlu Aksi</span>
+                <div class="text-2xl sm:text-3xl font-black text-rose-600 mt-1">{{ $countPerluTindakan }}</div>
+                <span class="block text-[10px] text-slate-400 mt-0.5 font-medium">Revisi Ditolak</span>
+            </div>
+        @endif
 
         {{-- 3. Sedang On-Going --}}
         <div class="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 text-center shadow-sm">
@@ -228,8 +236,12 @@
 
                         <div class="mt-3 flex items-center justify-between pt-2 border-t border-slate-100">
                             <span class="text-xs text-slate-500">Estimasi: <b>Rp {{ number_format($item->harga_estimasi, 0, ',', '.') }}</b></span>
-                            <a href="{{ route('teknisi.pemesanan.show', $item->id_pemesanan) }}" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition">
-                                Buka Tugas &rarr;
+                            @php
+                                $rejectedStage = $isNeedAction ? $item->tahapDitolakPertama() : null;
+                                $detailUrl = route('teknisi.pemesanan.show', $item->id_pemesanan) . ($rejectedStage ? '#tahap-' . $rejectedStage : '');
+                            @endphp
+                            <a href="{{ $detailUrl }}" class="rounded-xl {{ $isNeedAction ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700' }} px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition">
+                                {{ $isNeedAction ? 'Perbaiki Tugas' : 'Buka Tugas' }} &rarr;
                             </a>
                         </div>
                     </div>

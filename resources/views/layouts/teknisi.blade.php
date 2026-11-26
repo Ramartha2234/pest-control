@@ -52,7 +52,7 @@
             {{-- User info & Mobile Actions --}}
             <div class="flex items-center gap-2">
                 @if ($badgePerluTindakan > 0)
-                    <a href="{{ route('teknisi.tugas', ['status' => 'Pending']) }}" class="md:hidden flex items-center gap-1 px-2 py-1 rounded-lg bg-rose-500 text-white text-[11px] font-bold shadow-sm animate-pulse" title="Perlu tindakan segera">
+                    <a href="{{ route('teknisi.tugas', ['status' => 'Perlu-Aksi']) }}" class="md:hidden flex items-center gap-1 px-2 py-1 rounded-lg bg-rose-500 text-white text-[11px] font-bold shadow-sm animate-pulse" title="Perlu tindakan segera">
                         <span>{{ $badgePerluTindakan }} Perlu Aksi</span>
                     </a>
                 @endif

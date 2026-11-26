@@ -93,21 +93,35 @@ class TeknisiPemesananController extends Controller
         $statusFilter = $request->query('status');
         $search = trim($request->query('search', ''));
 
+        $pemesananTable = (new Pemesanan)->getTable();
+        $perluAksiIds = Pemesanan::whereHas('jadwalPenugasan', fn ($q) => $q->where('id_teknisi', $teknisiId))
+            ->perluTindakanTeknisi()
+            ->pluck('id_pemesanan')
+            ->all();
+
         $query = Pemesanan::whereHas('jadwalPenugasan', function ($q) use ($teknisiId) {
             $q->where('id_teknisi', $teknisiId);
         })
             ->with(['pelanggan', 'tarifLayanan', 'jadwalPenugasan', 'hasilSurveis', 'buktiKehadirans', 'workOrders', 'buktiPembayarans'])
-            ->leftJoin('jadwal_penugasan', 'pemesanan.id_pemesanan', '=', 'jadwal_penugasan.id_pemesanan')
-            ->select('pemesanan.*')
-            ->orderByRaw('COALESCE(jadwal_penugasan.tgl_pengerjaan, jadwal_penugasan.tgl_survei, pemesanan.tgl_survei_diminta) ASC');
+            ->leftJoin('jadwal_penugasan', "{$pemesananTable}.id_pemesanan", '=', 'jadwal_penugasan.id_pemesanan')
+            ->select("{$pemesananTable}.*");
 
-        if ($statusFilter && in_array($statusFilter, ['Pending', 'On-Going', 'Done', 'Cancel'])) {
-            $query->where('pemesanan.status_pengerjaan', $statusFilter);
+        if (! empty($perluAksiIds)) {
+            $placeholders = implode(',', array_fill(0, count($perluAksiIds), '?'));
+            $query->orderByRaw("CASE WHEN {$pemesananTable}.id_pemesanan IN ({$placeholders}) THEN 0 ELSE 1 END ASC", $perluAksiIds);
+        }
+
+        $query->orderByRaw("COALESCE(jadwal_penugasan.tgl_pengerjaan, jadwal_penugasan.tgl_survei, {$pemesananTable}.tgl_survei_diminta) ASC");
+
+        if ($statusFilter === 'Perlu-Aksi') {
+            $query->whereIn("{$pemesananTable}.id_pemesanan", $perluAksiIds ?: [0]);
+        } elseif ($statusFilter && in_array($statusFilter, ['Pending', 'On-Going', 'Done', 'Cancel'])) {
+            $query->where("{$pemesananTable}.status_pengerjaan", $statusFilter);
         }
 
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('pemesanan.kode_pemesanan', 'like', "%{$search}%")
+            $query->where(function ($q) use ($search, $pemesananTable) {
+                $q->where("{$pemesananTable}.kode_pemesanan", 'like', "%{$search}%")
                     ->orWhereHas('pelanggan', function ($pq) use ($search) {
                         $pq->where('nama', 'like', "%{$search}%")
                             ->orWhere('no_hp', 'like', "%{$search}%")
@@ -120,6 +134,7 @@ class TeknisiPemesananController extends Controller
 
         $counts = [
             'total' => Pemesanan::whereHas('jadwalPenugasan', fn ($q) => $q->where('id_teknisi', $teknisiId))->count(),
+            'perlu_aksi' => count($perluAksiIds),
             'pending' => Pemesanan::whereHas('jadwalPenugasan', fn ($q) => $q->where('id_teknisi', $teknisiId))->where('status_pengerjaan', 'Pending')->count(),
             'ongoing' => Pemesanan::whereHas('jadwalPenugasan', fn ($q) => $q->where('id_teknisi', $teknisiId))->where('status_pengerjaan', 'On-Going')->count(),
             'done' => Pemesanan::whereHas('jadwalPenugasan', fn ($q) => $q->where('id_teknisi', $teknisiId))->where('status_pengerjaan', 'Done')->count(),

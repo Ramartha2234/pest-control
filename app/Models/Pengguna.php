@@ -118,10 +118,7 @@ class Pengguna extends Authenticatable
     public function countPerluTindakan(): int
     {
         return Pemesanan::whereHas('jadwalPenugasan', fn ($q) => $q->where('id_teknisi', $this->id_pengguna))
-            ->whereNotIn('status_pengerjaan', ['Done', 'Cancel'])
-            ->with(['hasilSurveis', 'buktiKehadirans', 'workOrders', 'buktiPembayarans'])
-            ->get()
-            ->filter(fn ($p) => $p->perluTindakanTeknisi())
+            ->perluTindakanTeknisi()
             ->count();
     }
 }

@@ -15,7 +15,9 @@ test('admin can view list of technicians', function () {
     $this->actingAs($admin)
         ->get('/admin/teknisi')
         ->assertSuccessful()
-        ->assertSee('Supriyadi');
+        ->assertSee('Supriyadi')
+        ->assertSee('modal-delete-teknisi')
+        ->assertSee('Konfirmasi Hapus Teknisi');
 });
 
 test('admin can access create technician page', function () {
@@ -24,7 +26,24 @@ test('admin can access create technician page', function () {
     $this->actingAs($admin)
         ->get('/admin/teknisi/create')
         ->assertSuccessful()
-        ->assertSee('Tambah Teknisi Baru');
+        ->assertSee('Tambah Teknisi Baru')
+        ->assertSee('Simpan Teknisi &amp; Akun', false)
+        ->assertSee('Konfirmasi Tambah Teknisi Baru')
+        ->assertSee('Ya, Tambahkan Teknisi');
+});
+
+test('admin can access edit technician page and see confirmation modal', function () {
+    $admin = User::factory()->create();
+    $teknisi = Teknisi::factory()->create(['nama' => 'Joni Setiawan']);
+
+    $this->actingAs($admin)
+        ->get("/admin/teknisi/{$teknisi->id}/edit")
+        ->assertSuccessful()
+        ->assertSee('Edit Data Teknisi')
+        ->assertSee('Simpan Perubahan')
+        ->assertSee('modal-confirm-edit-teknisi')
+        ->assertSee('Konfirmasi Simpan Perubahan')
+        ->assertSee('Ya, Simpan Perubahan');
 });
 
 test('admin can store new technician successfully', function () {

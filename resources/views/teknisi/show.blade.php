@@ -181,7 +181,7 @@
         {{-- ========================================================================= --}}
         {{-- TAHAP 1: KEHADIRAN SURVEI LAPANGAN --}}
         {{-- ========================================================================= --}}
-        <div class="rounded-2xl border {{ $tahapAktif === 1 ? 'border-2 border-emerald-500 bg-emerald-50/20' : 'border-slate-200 bg-slate-50/60' }} p-4 space-y-3">
+        <div id="tahap-1" class="scroll-mt-20 rounded-2xl border {{ $tahapAktif === 1 ? 'border-2 border-emerald-500 bg-emerald-50/20' : 'border-slate-200 bg-slate-50/60' }} p-4 space-y-3">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <span class="flex h-7 w-7 items-center justify-center rounded-xl {{ $latestBuktiSurvei?->status_verifikasi === 'Disetujui' ? 'bg-emerald-600 text-white' : ($tahapAktif === 1 ? 'bg-emerald-700 text-white' : 'bg-slate-300 text-slate-600') }} font-bold text-xs shadow-sm">
@@ -311,7 +311,7 @@
         {{-- ========================================================================= --}}
         {{-- TAHAP 2: PENGAJUAN HASIL SURVEI & KESEPAKATAN HARGA --}}
         {{-- ========================================================================= --}}
-        <div class="rounded-2xl border {{ $tahapAktif === 2 ? 'border-2 border-emerald-500 bg-emerald-50/20' : 'border-slate-200 bg-slate-50/60' }} p-4 space-y-3">
+        <div id="tahap-2" class="scroll-mt-20 rounded-2xl border {{ $tahapAktif === 2 ? 'border-2 border-emerald-500 bg-emerald-50/20' : 'border-slate-200 bg-slate-50/60' }} p-4 space-y-3">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <span class="flex h-7 w-7 items-center justify-center rounded-xl {{ $latestSurvei?->status_verifikasi === 'Disetujui' ? 'bg-emerald-600 text-white' : ($tahapAktif === 2 ? 'bg-emerald-700 text-white' : 'bg-slate-300 text-slate-600') }} font-bold text-xs shadow-sm">
@@ -599,7 +599,7 @@
         {{-- ========================================================================= --}}
         {{-- TAHAP 3: MULAI PENGERJAAN (FOTO KEHADIRAN PENGERJAAN) --}}
         {{-- ========================================================================= --}}
-        <div class="rounded-2xl border {{ $tahapAktif === 3 ? 'border-2 border-emerald-500 bg-emerald-50/20' : 'border-slate-200 bg-slate-50/60' }} p-4 space-y-3">
+        <div id="tahap-3" class="scroll-mt-20 rounded-2xl border {{ $tahapAktif === 3 ? 'border-2 border-emerald-500 bg-emerald-50/20' : 'border-slate-200 bg-slate-50/60' }} p-4 space-y-3">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <span class="flex h-7 w-7 items-center justify-center rounded-xl {{ $latestBuktiPengerjaan?->status_verifikasi === 'Disetujui' || $pemesanan->status_pengerjaan === 'On-Going' ? 'bg-emerald-600 text-white' : ($tahapAktif === 3 ? 'bg-emerald-700 text-white' : 'bg-slate-300 text-slate-600') }} font-bold text-xs shadow-sm">
@@ -756,7 +756,7 @@
         {{-- ========================================================================= --}}
         {{-- TAHAP 4: SELESAI PENGERJAAN (WORK ORDER & BUKTI BAYAR TERPISAH) --}}
         {{-- ========================================================================= --}}
-        <div class="rounded-2xl border {{ $tahapAktif === 4 ? 'border-2 border-emerald-500 bg-emerald-50/20' : 'border-slate-200 bg-slate-50/60' }} p-4 space-y-4">
+        <div id="tahap-4" class="scroll-mt-20 rounded-2xl border {{ $tahapAktif === 4 ? 'border-2 border-emerald-500 bg-emerald-50/20' : 'border-slate-200 bg-slate-50/60' }} p-4 space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-2">
                 <div class="flex items-center gap-2">
                     <span class="flex h-7 w-7 items-center justify-center rounded-xl {{ ($latestWo?->status_verifikasi === 'Disetujui' && $latestBuktiBayar?->status_verifikasi === 'Disetujui') ? 'bg-emerald-600 text-white' : ($tahapAktif === 4 ? 'bg-emerald-700 text-white' : 'bg-slate-300 text-slate-600') }} font-bold text-xs shadow-sm">

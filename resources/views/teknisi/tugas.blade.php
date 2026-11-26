@@ -48,6 +48,12 @@
                class="tab-filter-item px-3.5 py-1.5 rounded-full whitespace-nowrap font-bold transition flex-shrink-0 {{ empty($currentFilter) ? 'bg-emerald-700 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                 Semua ({{ $counts['total'] }})
             </a>
+            @if (($counts['perlu_aksi'] ?? 0) > 0 || $currentFilter === 'Perlu-Aksi')
+                <a href="{{ route('teknisi.tugas', ['status' => 'Perlu-Aksi', 'search' => $search]) }}"
+                   class="tab-filter-item px-3.5 py-1.5 rounded-full whitespace-nowrap font-bold transition flex-shrink-0 {{ $currentFilter === 'Perlu-Aksi' ? 'bg-rose-600 text-white shadow-sm' : 'bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100' }}">
+                    Perlu Aksi ({{ $counts['perlu_aksi'] ?? 0 }})
+                </a>
+            @endif
             <a href="{{ route('teknisi.tugas', ['status' => 'Pending', 'search' => $search]) }}"
                class="tab-filter-item px-3.5 py-1.5 rounded-full whitespace-nowrap font-bold transition flex-shrink-0 {{ $currentFilter === 'Pending' ? 'bg-amber-500 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                 Pending ({{ $counts['pending'] }})
@@ -221,9 +227,13 @@
                                 @endif
                             </div>
 
-                            <a href="{{ route('teknisi.pemesanan.show', $item->id_pemesanan) }}"
-                               class="rounded-xl bg-emerald-700 hover:bg-emerald-800 px-4 py-2 text-xs font-bold text-white shadow-sm transition">
-                                Buka Detail &rarr;
+                            @php
+                                $rejectedStage = $isNeedAction ? $item->tahapDitolakPertama() : null;
+                                $detailUrl = route('teknisi.pemesanan.show', $item->id_pemesanan) . ($rejectedStage ? '#tahap-' . $rejectedStage : '');
+                            @endphp
+                            <a href="{{ $detailUrl }}"
+                               class="rounded-xl {{ $isNeedAction ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-700 hover:bg-emerald-800' }} px-4 py-2 text-xs font-bold text-white shadow-sm transition">
+                                {{ $isNeedAction ? 'Perbaiki Tugas' : 'Buka Detail' }} &rarr;
                             </a>
                         </div>
                     </div>

@@ -24,7 +24,7 @@
             <a href="https://wa.me/{{ preg_replace('/^0/', '62', preg_replace('/[^0-9]/', '', $pelanggan->no_hp)) }}"
                target="_blank" rel="noopener"
                class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-700 transition">
-                <span>💬</span> Hubungi via WhatsApp ({{ $pelanggan->no_hp }})
+                Hubungi via WhatsApp ({{ $pelanggan->no_hp }})
             </a>
         </div>
 

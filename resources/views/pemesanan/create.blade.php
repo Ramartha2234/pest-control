@@ -559,7 +559,7 @@
                         Kirim Pemesanan & Dapatkan Kode Unik
                     </button>
                     <p class="text-center text-[11px] text-slate-400">
-                        Dengan mengirimkan formulir ini, Anda menyetujui jadwal survei lokasi oleh teknisi bersertifikat CV. Ambius Indonesia.
+                        Dengan mengirimkan formulir ini, Anda menyetujui jadwal survei lokasi oleh tim teknisi CV. Ambius Indonesia.
                     </p>
                 </div>
             </form>

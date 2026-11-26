@@ -98,14 +98,11 @@
                                         Edit
                                     </a>
 
-                                    <form action="{{ route('admin.teknisi.destroy', $teknisi->id) }}" method="POST" 
-                                          onsubmit="return confirm('Apakah Anda yakin ingin menghapus/menonaktifkan teknisi ini?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="rounded-xl bg-rose-50 px-3.5 py-1.5 font-bold text-rose-700 hover:bg-rose-100 transition inline-block">
-                                            Hapus
-                                        </button>
-                                    </form>
+                                    <button type="button"
+                                            onclick="openDeleteTeknisiModal('{{ route('admin.teknisi.destroy', $teknisi->id) }}', '{{ addslashes($teknisi->nama) }}')"
+                                            class="rounded-xl bg-rose-50 px-3.5 py-1.5 font-bold text-rose-700 hover:bg-rose-100 transition inline-block cursor-pointer">
+                                        Hapus
+                                    </button>
                                 </div>
                             </td>
                         </tr>
@@ -127,4 +124,86 @@
         @endif
     </div>
 </div>
+
+{{-- MODAL DECISION KONFIRMASI: HAPUS TEKNISI --}}
+<div id="modal-delete-teknisi"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="modal-delete-teknisi-title"
+     class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl border border-slate-100 text-center space-y-4 animate-in fade-in duration-200" onclick="event.stopPropagation()">
+        {{-- Ikon Peringatan Hapus --}}
+        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-rose-50 text-rose-600 ring-8 ring-rose-50/60">
+            <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+        </div>
+
+        <div>
+            <h3 id="modal-delete-teknisi-title" class="text-base font-extrabold text-slate-900">
+                Konfirmasi Hapus Teknisi
+            </h3>
+            <p class="mt-1.5 text-xs text-slate-500 leading-relaxed">
+                Apakah Anda yakin ingin menghapus atau menonaktifkan akun teknisi <span id="modal-delete-nama" class="font-bold text-slate-900"></span>?
+            </p>
+        </div>
+
+        <div class="rounded-xl bg-amber-50 border border-amber-200/80 p-3 text-left text-[11px] text-amber-800 leading-relaxed flex items-start gap-2">
+            <svg class="h-4 w-4 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <p>
+                <span class="font-bold text-amber-950">Catatan Sistem:</span> Jika teknisi memiliki riwayat pekerjaan lapangan, statusnya akan dialihkan ke <b>Nonaktif</b> agar riwayat pesanan tetap tersimpan dengan aman.
+            </p>
+        </div>
+
+        {{-- Tombol Aksi --}}
+        <div class="grid grid-cols-2 gap-2.5 pt-2">
+            <button type="button"
+                    onclick="closeDeleteTeknisiModal()"
+                    class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+                Batal
+            </button>
+
+            <form id="form-delete-teknisi" action="" method="POST" class="w-full">
+                @csrf
+                @method('DELETE')
+                <button type="submit"
+                        id="btn-confirm-delete-submit"
+                        class="w-full rounded-xl bg-rose-600 hover:bg-rose-700 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition cursor-pointer active:scale-95">
+                    Ya, Hapus
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openDeleteTeknisiModal(actionUrl, nama) {
+        const form = document.getElementById('form-delete-teknisi');
+        const namaSpan = document.getElementById('modal-delete-nama');
+        const modal = document.getElementById('modal-delete-teknisi');
+
+        if (form) form.action = actionUrl;
+        if (namaSpan) namaSpan.textContent = nama;
+        if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeDeleteTeknisiModal() {
+        const modal = document.getElementById('modal-delete-teknisi');
+        if (modal) modal.classList.add('hidden');
+    }
+
+    document.getElementById('modal-delete-teknisi')?.addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeDeleteTeknisiModal();
+        }
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeDeleteTeknisiModal();
+        }
+    });
+</script>
 @endsection

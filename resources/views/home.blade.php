@@ -164,7 +164,7 @@
                 <div class="flex flex-col items-center text-center p-6 bg-white rounded-2xl border border-gray-100 shadow-sm">
                     <div class="flex h-12 w-12 items-center justify-center rounded-full bg-primary-500 text-white font-bold text-lg mb-4">1</div>
                     <h3 class="font-bold text-gray-900">Isi Form Booking</h3>
-                    <p class="mt-2 text-xs text-gray-500">Tentukan alamat pengerjaan, estimasi biaya, dan jenis hama tanpa login.</p>
+                    <p class="mt-2 text-xs text-gray-500">Tentukan alamat pengerjaan dan jenis hama.</p>
                 </div>
 
                 {{-- Step 2 --}}

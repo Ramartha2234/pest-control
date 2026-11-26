@@ -144,7 +144,22 @@ test('2. dashboard teknisi menampilkan metrik tugas hari ini, perlu tindakan, da
         ->assertSee('AMB-TEST01')
         ->assertSee('AMB-TEST02')
         ->assertSee('Perhatian: Ada 1 Pengajuan Ditolak!')
+        ->assertSee(route('teknisi.tugas', ['status' => 'Perlu-Aksi']), false)
         ->assertSee('Budi Santoso');
+
+    // Filter Perlu-Aksi hanya menampilkan tugas yang ditolak (AMB-TEST02), bukan tugas normal (AMB-TEST01)
+    $this->actingAs($this->teknisi)
+        ->get(route('teknisi.tugas', ['status' => 'Perlu-Aksi']))
+        ->assertSuccessful()
+        ->assertSee('AMB-TEST02')
+        ->assertSee('Foto tidak jelas dan gelap')
+        ->assertDontSee('AMB-TEST01');
+
+    // Mode Semua pada daftar tugas selalu menempatkan tugas Perlu Aksi paling atas
+    $this->actingAs($this->teknisi)
+        ->get(route('teknisi.tugas'))
+        ->assertSuccessful()
+        ->assertSeeInOrder(['AMB-TEST02', 'AMB-TEST01']);
 });
 
 test('3. teknisi hanya dapat melihat penugasan miliknya dan mendapat 403 untuk pesanan teknisi lain', function () {
@@ -384,7 +399,11 @@ test('6. teknisi dapat memperbarui kontak dan mengubah password akun', function 
         ->assertSuccessful()
         ->assertSee('Teknisi Satu')
         ->assertSee('teknisi1@ambius.com')
-        ->assertSee('Hanya Dapat Diubah Admin');
+        ->assertSee('Hanya Dapat Diubah Admin')
+        ->assertSee('id="password-confirm-modal"', false)
+        ->assertSee('Konfirmasi Perbarui Kata Sandi')
+        ->assertSee('Apakah Anda yakin ingin memperbarui kata sandi akun Anda?')
+        ->assertSee('Ya, Perbarui');
 
     // Teknisi tidak dapat mengubah kontak mandiri
     $this->put(route('teknisi.profil.update'), [
