@@ -72,16 +72,30 @@
     {{-- Perhitungan Deviasi Jadwal vs Realisasi --}}
     @php
         $jadwalKerjaRaw = $pemesanan->jadwalPenugasan?->tgl_pengerjaan ? \Carbon\Carbon::parse($pemesanan->jadwalPenugasan->tgl_pengerjaan)->toDateString() : null;
-        $realisasiKerjaRaw = $pemesanan->tgl_selesai 
-            ? \Carbon\Carbon::parse($pemesanan->tgl_selesai)->toDateString() 
-            : ($latestBuktiPengerjaan ? $latestBuktiPengerjaan->created_at->toDateString() : ($latestWo?->tgl_pengerjaan ? \Carbon\Carbon::parse($latestWo->tgl_pengerjaan)->toDateString() : null));
+        $realisasiKerjaRaw = null;
+        if ($pemesanan->status_pengerjaan === 'Done') {
+            $realisasiKerjaRaw = $pemesanan->tgl_selesai
+                ? \Carbon\Carbon::parse($pemesanan->tgl_selesai)->toDateString()
+                : ($latestBuktiPengerjaan?->status_verifikasi === 'Disetujui'
+                    ? $latestBuktiPengerjaan->created_at->toDateString()
+                    : ($latestWo?->status_verifikasi === 'Disetujui' && $latestWo?->tgl_pengerjaan
+                        ? \Carbon\Carbon::parse($latestWo->tgl_pengerjaan)->toDateString()
+                        : null));
+        }
         $isDeviasiJadwal = $jadwalKerjaRaw && $realisasiKerjaRaw && ($jadwalKerjaRaw !== $realisasiKerjaRaw);
         $diffHariKerja = $isDeviasiJadwal ? \Carbon\Carbon::parse($realisasiKerjaRaw)->diffInDays(\Carbon\Carbon::parse($jadwalKerjaRaw), false) : 0;
         $realisasiDisplayDate = $realisasiKerjaRaw ? \Carbon\Carbon::parse($realisasiKerjaRaw)->locale('id')->translatedFormat('l, d F Y') : '';
         $jadwalDisplayDate = $jadwalKerjaRaw ? \Carbon\Carbon::parse($jadwalKerjaRaw)->locale('id')->translatedFormat('l, d F Y') : '';
 
         $jadwalSurveiRaw = $pemesanan->jadwalPenugasan?->tgl_survei ? \Carbon\Carbon::parse($pemesanan->jadwalPenugasan->tgl_survei)->toDateString() : null;
-        $realisasiSurveiRaw = $latestBuktiSurvei ? $latestBuktiSurvei->created_at->toDateString() : ($latestSurvei ? $latestSurvei->created_at->toDateString() : null);
+        $realisasiSurveiRaw = null;
+        if ($pemesanan->status_pengerjaan !== 'Cancel') {
+            if ($latestBuktiSurvei?->status_verifikasi === 'Disetujui') {
+                $realisasiSurveiRaw = $latestBuktiSurvei->created_at->toDateString();
+            } elseif ($pemesanan->status_pengerjaan === 'Done' && ! $latestBuktiSurvei && $latestSurvei?->status_verifikasi === 'Disetujui') {
+                $realisasiSurveiRaw = $latestSurvei->created_at->toDateString();
+            }
+        }
         $isDeviasiSurvei = $jadwalSurveiRaw && $realisasiSurveiRaw && ($jadwalSurveiRaw !== $realisasiSurveiRaw);
         $diffHariSurvei = $isDeviasiSurvei ? \Carbon\Carbon::parse($realisasiSurveiRaw)->diffInDays(\Carbon\Carbon::parse($jadwalSurveiRaw), false) : 0;
         $realisasiSurveiDisplayDate = $realisasiSurveiRaw ? \Carbon\Carbon::parse($realisasiSurveiRaw)->locale('id')->translatedFormat('l, d F Y') : '';

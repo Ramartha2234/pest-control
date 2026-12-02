@@ -800,3 +800,148 @@ test('halaman admin show memuat semuaJadwalSibukTeknisi dan memblokir bentrok sl
     expect($semua[$this->teknisi->id_pengguna][$tglBesok]['jam'])->toContain('14');
     expect($semua[$this->teknisi->id_pengguna][$tglBesok]['detail']['14']['tipe'])->toBe('Survei');
 });
+
+test('14. saat pesanan On-Going dengan bukti pengerjaan lampau di-reschedule ke hari ini, banner deviasi tidak muncul menggantikan banner reschedule', function () {
+    $pemesanan = Pemesanan::create([
+        'id_pelanggan' => $this->pelanggan->id_pelanggan,
+        'id_tarif' => $this->tarif->id_tarif,
+        'kode_pemesanan' => 'AMB-DD3TXJ',
+        'alamat_lokasi' => 'Dk. Bambu No. 924',
+        'keluhan' => 'Pemeriksaan rutin dan penanganan hama rayap',
+        'harga_estimasi' => 5000000,
+        'harga_final' => 5000000,
+        'status_pengerjaan' => 'On-Going',
+        'status_pembayaran' => 'Belum Lunas',
+    ]);
+
+    $tglSurvei = now()->subDays(10)->toDateString();
+    $tglKerjaAwal = now()->subDays(3)->toDateString();
+
+    JadwalPenugasan::create([
+        'id_pemesanan' => $pemesanan->id_pemesanan,
+        'id_teknisi' => $this->teknisi->id_pengguna,
+        'tgl_survei' => $tglSurvei,
+        'jam_survei' => '09:00:00',
+        'tgl_pengerjaan' => $tglKerjaAwal,
+        'jam_pengerjaan' => '20:00:00',
+    ]);
+
+    $buktiSurvei = BuktiKehadiran::create([
+        'id_pemesanan' => $pemesanan->id_pemesanan,
+        'id_teknisi' => $this->teknisi->id_pengguna,
+        'id_admin' => $this->admin->id_pengguna,
+        'jenis_kehadiran' => 'Survei',
+        'foto' => 'private/kehadiran/survei.png',
+        'status_verifikasi' => 'Disetujui',
+        'tgl_verifikasi' => now()->subDays(10),
+    ]);
+    $buktiSurvei->forceFill(['created_at' => now()->subDays(10)])->saveQuietly();
+
+    HasilSurvei::create([
+        'id_pemesanan' => $pemesanan->id_pemesanan,
+        'id_teknisi' => $this->teknisi->id_pengguna,
+        'id_admin' => $this->admin->id_pengguna,
+        'tgl_pengerjaan_diajukan' => $tglKerjaAwal,
+        'jam_pengerjaan_diajukan' => '20:00:00',
+        'harga_diajukan' => 5000000,
+        'status_verifikasi' => 'Disetujui',
+        'tgl_verifikasi' => now()->subDays(10),
+    ]);
+
+    $buktiKerja = BuktiKehadiran::create([
+        'id_pemesanan' => $pemesanan->id_pemesanan,
+        'id_teknisi' => $this->teknisi->id_pengguna,
+        'id_admin' => $this->admin->id_pengguna,
+        'jenis_kehadiran' => 'Pengerjaan',
+        'foto' => 'private/kehadiran/kerja.png',
+        'status_verifikasi' => 'Disetujui',
+        'tgl_verifikasi' => now()->subDays(3),
+    ]);
+    $buktiKerja->forceFill(['created_at' => now()->subDays(3)])->saveQuietly();
+
+    // Sebelum reschedule: jadwal pengerjaan terlewat, banner Reschedule tampil dan Deviasi tidak tampil
+    $this->actingAs($this->admin)
+        ->get(route('admin.pemesanan.show', $pemesanan->id_pemesanan))
+        ->assertSuccessful()
+        ->assertSee('Ubah / Reschedule Jadwal Treatment')
+        ->assertDontSee('Samakan Jadwal ke Tanggal Realisasi');
+
+    // Admin menekan Reschedule jadwal pengerjaan ke hari ini
+    $this->actingAs($this->admin)
+        ->post(route('admin.pemesanan.ubah-jadwal', $pemesanan->id_pemesanan), [
+            'tgl_survei' => $tglSurvei,
+            'jam_survei' => '09:00',
+            'tgl_pengerjaan' => now()->toDateString(),
+            'jam_pengerjaan' => '20:00',
+        ])
+        ->assertRedirect(route('admin.pemesanan.show', $pemesanan->id_pemesanan));
+
+    // Setelah reschedule: baik banner Reschedule maupun banner Deviasi sama-sama tidak muncul
+    $this->actingAs($this->admin)
+        ->get(route('admin.pemesanan.show', $pemesanan->id_pemesanan))
+        ->assertSuccessful()
+        ->assertDontSee('Ubah / Reschedule Jadwal Treatment')
+        ->assertDontSee('Samakan Jadwal ke Tanggal Realisasi')
+        ->assertDontSee('Deviasi Jadwal');
+
+    // Teknisi kini dapat mengakses tahap 4 (WO & Bukti Pembayaran tidak terkunci lagi)
+    $pemesanan->refresh();
+    expect($pemesanan->isTahapSelesaiKerjaUnlocked())->toBeTrue();
+});
+
+test('15. saat bukti kehadiran survei ditolak pada hari sebelumnya lalu di-reschedule ke hari ini, banner deviasi survei tidak muncul', function () {
+    $pemesanan = Pemesanan::create([
+        'id_pelanggan' => $this->pelanggan->id_pelanggan,
+        'id_tarif' => $this->tarif->id_tarif,
+        'kode_pemesanan' => 'AMB-SRV-RES',
+        'alamat_lokasi' => 'Jl. Survei Ulang',
+        'keluhan' => 'Kecoa',
+        'harga_estimasi' => 900000,
+        'status_pengerjaan' => 'Pending',
+        'status_pembayaran' => 'Belum Lunas',
+    ]);
+
+    $tglKemarin = now()->subDay()->toDateString();
+
+    JadwalPenugasan::create([
+        'id_pemesanan' => $pemesanan->id_pemesanan,
+        'id_teknisi' => $this->teknisi->id_pengguna,
+        'tgl_survei' => $tglKemarin,
+        'jam_survei' => '09:00:00',
+    ]);
+
+    $buktiSurveiDitolak = BuktiKehadiran::create([
+        'id_pemesanan' => $pemesanan->id_pemesanan,
+        'id_teknisi' => $this->teknisi->id_pengguna,
+        'id_admin' => $this->admin->id_pengguna,
+        'jenis_kehadiran' => 'Survei',
+        'foto' => 'private/kehadiran/survei_blur.png',
+        'status_verifikasi' => 'Ditolak',
+        'alasan_penolakan' => 'Foto buram',
+        'tgl_verifikasi' => now()->subDay(),
+    ]);
+    $buktiSurveiDitolak->forceFill(['created_at' => now()->subDay()])->saveQuietly();
+
+    // Sebelum reschedule: banner Reschedule Survei tampil
+    $this->actingAs($this->admin)
+        ->get(route('admin.pemesanan.show', $pemesanan->id_pemesanan))
+        ->assertSuccessful()
+        ->assertSee('Ubah / Reschedule Jadwal Survei')
+        ->assertDontSee('Sesuaikan Jadwal Survei');
+
+    // Admin reschedule survei ke hari ini
+    $this->actingAs($this->admin)
+        ->post(route('admin.pemesanan.ubah-jadwal', $pemesanan->id_pemesanan), [
+            'tgl_survei' => now()->toDateString(),
+            'jam_survei' => '09:00',
+        ])
+        ->assertRedirect(route('admin.pemesanan.show', $pemesanan->id_pemesanan));
+
+    // Setelah reschedule: tidak muncul banner Reschedule maupun Deviasi Survei
+    $this->actingAs($this->admin)
+        ->get(route('admin.pemesanan.show', $pemesanan->id_pemesanan))
+        ->assertSuccessful()
+        ->assertDontSee('Ubah / Reschedule Jadwal Survei')
+        ->assertDontSee('Sesuaikan Jadwal Survei')
+        ->assertDontSee('Deviasi Survei');
+});
