@@ -7,7 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-test('admin can view list of tarif and sees delete and edit area confirmation modals', function () {
+test('admin can view list of tarif and sees delete confirmation modal', function () {
     $admin = User::factory()->create();
     $tarif = TarifLayanan::create([
         'jenis_layanan' => 'Pengendalian Tikus',
@@ -22,11 +22,10 @@ test('admin can view list of tarif and sees delete and edit area confirmation mo
         ->assertSee('Pengendalian Tikus')
         ->assertSee('modal-delete-tarif')
         ->assertSee('Konfirmasi Hapus Tarif Layanan')
-        ->assertSee('modalConfirmEditArea')
-        ->assertSee('Konfirmasi Perubahan Tarif Area');
+        ->assertDontSee('modalConfirmEditArea');
 });
 
-test('admin can access create tarif page and sees confirmation modal', function () {
+test('admin can access create tarif page', function () {
     $admin = User::factory()->create();
 
     $this->actingAs($admin)
@@ -34,8 +33,7 @@ test('admin can access create tarif page and sees confirmation modal', function 
         ->assertSuccessful()
         ->assertSee('Formulir Tarif Layanan Baru')
         ->assertSee('Simpan Tarif Baru')
-        ->assertSee('modal-confirm-tarif')
-        ->assertSee('Konfirmasi Tambah Tarif Layanan');
+        ->assertDontSee('modal-confirm-tarif');
 });
 
 test('admin can store new tarif successfully', function () {
@@ -55,7 +53,7 @@ test('admin can store new tarif successfully', function () {
     expect(TarifLayanan::where('jenis_layanan', 'Pengendalian Nyamuk Fogging')->exists())->toBeTrue();
 });
 
-test('admin can access edit tarif page and sees confirmation modal', function () {
+test('admin can access edit tarif page', function () {
     $admin = User::factory()->create();
     $tarif = TarifLayanan::create([
         'jenis_layanan' => 'Pengendalian Rayap',
@@ -69,8 +67,7 @@ test('admin can access edit tarif page and sees confirmation modal', function ()
         ->assertSuccessful()
         ->assertSee('Edit Tarif Layanan')
         ->assertSee('Simpan Perubahan')
-        ->assertSee('modal-confirm-edit-tarif')
-        ->assertSee('Konfirmasi Simpan Perubahan');
+        ->assertDontSee('modal-confirm-edit-tarif');
 });
 
 test('admin can update tarif successfully', function () {

@@ -28,11 +28,10 @@ test('admin can access create technician page', function () {
         ->assertSuccessful()
         ->assertSee('Tambah Teknisi Baru')
         ->assertSee('Simpan Teknisi &amp; Akun', false)
-        ->assertSee('Konfirmasi Tambah Teknisi Baru')
-        ->assertSee('Ya, Tambahkan Teknisi');
+        ->assertDontSee('modal-confirm-teknisi');
 });
 
-test('admin can access edit technician page and see confirmation modal', function () {
+test('admin can access edit technician page', function () {
     $admin = User::factory()->create();
     $teknisi = Teknisi::factory()->create(['nama' => 'Joni Setiawan']);
 
@@ -41,9 +40,7 @@ test('admin can access edit technician page and see confirmation modal', functio
         ->assertSuccessful()
         ->assertSee('Edit Data Teknisi')
         ->assertSee('Simpan Perubahan')
-        ->assertSee('modal-confirm-edit-teknisi')
-        ->assertSee('Konfirmasi Simpan Perubahan')
-        ->assertSee('Ya, Simpan Perubahan');
+        ->assertDontSee('modal-confirm-edit-teknisi');
 });
 
 test('admin can store new technician successfully', function () {

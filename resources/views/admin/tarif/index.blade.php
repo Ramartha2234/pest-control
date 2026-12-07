@@ -229,9 +229,7 @@
                         class="rounded-xl border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition cursor-pointer">
                     Batal
                 </button>
-                <button type="button"
-                        id="btn-trigger-edit-area"
-                        onclick="confirmEditArea()"
+                <button type="submit"
                         class="rounded-xl bg-primary-600 hover:bg-primary-700 px-6 py-2.5 text-sm font-bold text-white shadow-sm transition cursor-pointer hover:scale-[1.01] active:scale-95">
                     Simpan Perubahan Tarif
                 </button>
@@ -292,71 +290,6 @@
     </div>
 </div>
 
-{{-- MODAL DECISION KONFIRMASI: PERUBAHAN TARIF AREA --}}
-<div id="modalConfirmEditArea"
-     role="dialog"
-     aria-modal="true"
-     aria-labelledby="modal-confirm-area-title"
-     style="z-index: 9999;"
-     class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-slate-100 space-y-5 animate-in fade-in duration-200" onclick="event.stopPropagation()">
-        <div class="flex items-start gap-4">
-            <div class="h-12 w-12 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center shrink-0">
-                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                </svg>
-            </div>
-            <div>
-                <h3 class="text-base font-extrabold text-gray-900">
-                    Konfirmasi Perubahan Tarif Area
-                </h3>
-                <p class="text-xs text-gray-500 mt-1 leading-relaxed">
-                    Apakah Anda yakin ingin menyimpan perubahan harga dan ketentuan area penanganan ini?
-                </p>
-            </div>
-        </div>
-
-        {{-- Ringkasan Perubahan Data Area --}}
-        <div class="rounded-xl bg-gray-50 border border-gray-100 p-4 space-y-2 text-xs">
-            <div class="flex justify-between items-center border-b border-gray-200/60 pb-2">
-                <span class="text-gray-500 font-medium">Nama Area:</span>
-                <span id="modal-preview-area-nama" class="font-bold text-gray-900 text-right">-</span>
-            </div>
-            <div class="flex justify-between items-center border-b border-gray-200/60 pb-2">
-                <span class="text-gray-500 font-medium">Biaya Tambahan:</span>
-                <span id="modal-preview-area-biaya" class="font-extrabold text-amber-700 text-right">-</span>
-            </div>
-            <div class="flex justify-between items-center border-b border-gray-200/60 pb-2">
-                <span class="text-gray-500 font-medium">Cakupan Lokasi:</span>
-                <span id="modal-preview-area-ket" class="font-semibold text-gray-700 text-right">-</span>
-            </div>
-            <div class="flex justify-between items-center pt-0.5">
-                <span class="text-gray-500 font-medium">Status Aktif:</span>
-                <span id="modal-preview-area-status" class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 border border-emerald-200">
-                    Aktif
-                </span>
-            </div>
-        </div>
-
-        <div class="flex items-center justify-end gap-3 pt-3 border-t border-gray-100">
-            <button type="button"
-                    onclick="closeConfirmEditAreaModal(true)"
-                    class="rounded-xl border border-gray-300 px-5 py-2.5 text-xs font-bold text-gray-700 hover:bg-gray-100 transition cursor-pointer">
-                Batal
-            </button>
-            <button type="button"
-                    id="btn-confirm-submit-area"
-                    onclick="submitEditAreaForm()"
-                    class="rounded-xl bg-primary-600 hover:bg-primary-700 px-6 py-2.5 text-xs font-bold text-white shadow-md transition hover:scale-[1.01] active:scale-95 flex items-center gap-1.5 cursor-pointer">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
-                <span id="btn-confirm-submit-area-text">Ya, Simpan Tarif Area</span>
-            </button>
-        </div>
-    </div>
-</div>
-
 <script>
     function openDeleteTarifModal(actionUrl, nama) {
         const form = document.getElementById('form-delete-tarif');
@@ -396,95 +329,11 @@
     function closeEditAreaModal() {
         const modal = document.getElementById('modalEditArea');
         if (modal) modal.classList.add('hidden');
-        closeConfirmEditAreaModal(false);
-    }
-
-    function confirmEditArea() {
-        const form = document.getElementById('formEditArea');
-        if (!form) return;
-
-        // Validasi form HTML5
-        if (!form.checkValidity()) {
-            form.reportValidity();
-            return;
-        }
-
-        const nama = document.getElementById('edit_nama_area')?.value.trim() || '-';
-        const rawBiaya = document.getElementById('edit_biaya_tambahan')?.value;
-        const biayaVal = rawBiaya !== '' && !isNaN(rawBiaya) ? parseInt(rawBiaya, 10) : 0;
-        const keterangan = document.getElementById('edit_keterangan')?.value.trim() || '-';
-        const isAktif = document.getElementById('edit_status_aktif')?.checked;
-
-        document.getElementById('modal-preview-area-nama').textContent = nama;
-        document.getElementById('modal-preview-area-biaya').textContent = biayaVal > 0 ? '+ Rp ' + biayaVal.toLocaleString('id-ID') : 'Rp 0 (Tarif Tetap)';
-        document.getElementById('modal-preview-area-ket').textContent = keterangan;
-
-        const statusEl = document.getElementById('modal-preview-area-status');
-        if (statusEl) {
-            if (isAktif) {
-                statusEl.textContent = 'Aktif';
-                statusEl.className = 'inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 border border-emerald-200';
-            } else {
-                statusEl.textContent = 'Non-Aktif';
-                statusEl.className = 'inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 border border-rose-200';
-            }
-        }
-
-        // 1. TUTUP modal form edit area agar layar bersih
-        const editModal = document.getElementById('modalEditArea');
-        if (editModal) {
-            editModal.classList.add('hidden');
-        }
-
-        // 2. MUNCULKAN modal konfirmasi
-        const confirmModal = document.getElementById('modalConfirmEditArea');
-        if (confirmModal) {
-            confirmModal.classList.remove('hidden');
-        }
-    }
-
-    function closeConfirmEditAreaModal(reopenEditModal = false) {
-        const confirmModal = document.getElementById('modalConfirmEditArea');
-        if (confirmModal) {
-            confirmModal.classList.add('hidden');
-        }
-
-        // Jika user klik Batal di konfirmasi, buka kembali form edit
-        if (reopenEditModal) {
-            const editModal = document.getElementById('modalEditArea');
-            if (editModal) {
-                editModal.classList.remove('hidden');
-            }
-        }
-    }
-
-    function submitEditAreaForm() {
-        const form = document.getElementById('formEditArea');
-        const submitBtn = document.getElementById('btn-confirm-submit-area');
-        const submitText = document.getElementById('btn-confirm-submit-area-text');
-
-        if (submitBtn) {
-            submitBtn.disabled = true;
-            submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
-        }
-        if (submitText) {
-            submitText.textContent = 'Menyimpan...';
-        }
-
-        if (form) {
-            form.submit();
-        }
     }
 
     document.getElementById('modal-delete-tarif')?.addEventListener('click', function(e) {
         if (e.target === this) {
             closeDeleteTarifModal();
-        }
-    });
-
-    document.getElementById('modalConfirmEditArea')?.addEventListener('click', function(e) {
-        if (e.target === this) {
-            closeConfirmEditAreaModal(true);
         }
     });
 
@@ -497,11 +346,6 @@
     // Close on escape
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
-            const confirmAreaModal = document.getElementById('modalConfirmEditArea');
-            if (confirmAreaModal && !confirmAreaModal.classList.contains('hidden')) {
-                closeConfirmEditAreaModal(true);
-                return;
-            }
             closeEditAreaModal();
             closeDeleteTarifModal();
         }
