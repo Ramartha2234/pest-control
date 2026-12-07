@@ -154,7 +154,7 @@
                                 </span>
                                 <div class="text-[10px] text-gray-500 mt-1 space-y-0.5">
                                     <div><span class="text-blue-600 font-semibold">Survei:</span> {{ $item->jadwalPenugasan?->tgl_survei ? \Carbon\Carbon::parse($item->jadwalPenugasan->tgl_survei)->format('d/m/Y') : '-' }}</div>
-                                    <div><span class="text-emerald-600 font-semibold">Treatment:</span> {{ $tglTreatmentSelesai ? $tglTreatmentSelesai->format('d/m/Y') : '-' }}</div>
+                                    <div><span class="text-emerald-600 font-semibold">Pengerjaan:</span> {{ $tglTreatmentSelesai ? $tglTreatmentSelesai->format('d/m/Y') : '-' }}</div>
                                 </div>
                             </td>
                             <td class="px-4 py-3 text-right align-top">

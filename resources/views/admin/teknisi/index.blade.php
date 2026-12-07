@@ -9,7 +9,7 @@
     <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
         <div>
             <h3 class="text-base font-bold text-gray-900">Daftar Teknisi & Akun Lapangan</h3>
-            <p class="text-xs text-gray-500 mt-1">Daftar teknisi/karyawan CV. Ambius yang bertugas melakukan treatment lapangan.</p>
+            <p class="text-xs text-gray-500 mt-1">Daftar teknisi/karyawan CV. Ambius yang bertugas melakukan pengerjaan lapangan.</p>
         </div>
         <a href="{{ route('admin.teknisi.create') }}" 
            class="inline-flex items-center gap-1.5 rounded-xl bg-primary-600 hover:bg-primary-700 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition whitespace-nowrap">

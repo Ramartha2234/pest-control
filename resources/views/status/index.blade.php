@@ -387,7 +387,7 @@
                     <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
                         <div>
                             <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Progres Pengerjaan</span>
-                            <h3 class="text-base font-extrabold text-slate-900">Alur Treatment Pest Control</h3>
+                            <h3 class="text-base font-extrabold text-slate-900">Alur Pengerjaan Pest Control</h3>
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="rounded-full border px-3 py-1 text-xs font-bold {{ $stColor }}">
@@ -417,8 +417,8 @@
                             <div class="h-8 w-8 mx-auto rounded-full flex items-center justify-center font-bold text-xs {{ $step2Done ? 'bg-sky-600 text-white' : 'bg-slate-200 text-slate-500' }}">
                                 2
                             </div>
-                            <span class="block font-bold mt-2 text-[11px]">Treatment</span>
-                            <span class="block text-[10px] text-slate-500 mt-0.5">Pengerjaan Aktif</span>
+                            <span class="block font-bold mt-2 text-[11px]">Pengerjaan</span>
+                            <span class="block text-[10px] text-slate-500 mt-0.5">Pelaksanaan Aktif</span>
                         </div>
                         <div class="p-3 rounded-2xl border {{ $step3Done ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-400' }}">
                             <div class="h-8 w-8 mx-auto rounded-full flex items-center justify-center font-bold text-xs {{ $step3Done ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-500' }}">

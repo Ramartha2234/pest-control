@@ -127,15 +127,15 @@
                                     @else
                                         @if ($item->statusWaktuPengerjaan() === 'overdue')
                                             <span class="inline-flex items-center gap-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300 px-2 py-0.5 text-[10px] font-bold">
-                                                Treatment Terlewat (Perlu Reschedule)
+                                                Pengerjaan Terlewat (Perlu Reschedule)
                                             </span>
                                         @elseif ($item->statusWaktuPengerjaan() === 'too_early')
                                             <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 text-[10px] font-bold">
-                                                Treatment Terkunci (Belum Waktunya)
+                                                Pengerjaan Terkunci (Belum Waktunya)
                                             </span>
                                         @elseif ($item->statusWaktuPengerjaan() === 'on_time')
                                             <span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 text-[10px] font-bold">
-                                                Treatment Hari Ini (Aktif)
+                                                Pengerjaan Hari Ini (Aktif)
                                             </span>
                                         @endif
                                     @endif

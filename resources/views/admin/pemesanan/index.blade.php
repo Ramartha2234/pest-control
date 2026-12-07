@@ -133,7 +133,7 @@
                                     @endif
                                     @if ($booking->jadwalPenugasan?->tgl_pengerjaan)
                                         <div>
-                                            <span class="text-emerald-600 font-semibold">Treatment:</span>
+                                            <span class="text-emerald-600 font-semibold">Pengerjaan:</span>
                                             {{ \Carbon\Carbon::parse($booking->jadwalPenugasan->tgl_pengerjaan)->format('d M Y') }}
                                         </div>
                                     @elseif (!$booking->jadwalPenugasan?->tgl_survei)

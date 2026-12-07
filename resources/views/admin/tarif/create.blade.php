@@ -57,7 +57,7 @@
 
             <div>
                 <label for="deskripsi" class="block text-sm font-semibold text-gray-700">Deskripsi & Cakupan Penanganan</label>
-                <textarea name="deskripsi" id="deskripsi" rows="3" placeholder="Jelaskan metode treatment, bahan kimia yang digunakan, dan garansi..."
+                <textarea name="deskripsi" id="deskripsi" rows="3" placeholder="Jelaskan metode pengerjaan, bahan kimia yang digunakan, dan garansi..."
                           class="mt-2 block w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm text-gray-900 shadow-sm focus:border-primary-500 focus:ring-primary-500 focus:outline-none">{{ old('deskripsi') }}</textarea>
             </div>
 

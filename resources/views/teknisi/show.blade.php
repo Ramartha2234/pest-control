@@ -605,7 +605,7 @@
                     <span class="flex h-7 w-7 items-center justify-center rounded-xl {{ $latestBuktiPengerjaan?->status_verifikasi === 'Disetujui' || $pemesanan->status_pengerjaan === 'On-Going' ? 'bg-emerald-600 text-white' : ($tahapAktif === 3 ? 'bg-emerald-700 text-white' : 'bg-slate-300 text-slate-600') }} font-bold text-xs shadow-sm">
                         3
                     </span>
-                    <h4 class="text-sm font-bold text-slate-800">Mulai Pengerjaan (Treatment)</h4>
+                    <h4 class="text-sm font-bold text-slate-800">Mulai Pengerjaan</h4>
                 </div>
 
                 @if ($latestBuktiPengerjaan)
@@ -670,11 +670,11 @@
                     </div>
                 @endif
                 @if ($statusKerja === 'too_early')
-                    {{-- Lock Banner: Belum Masuk Waktu Treatment --}}
+                    {{-- Lock Banner: Belum Masuk Waktu Pengerjaan --}}
                     <div class="rounded-xl border border-amber-300 bg-amber-50 p-4 space-y-2.5">
                         <div class="flex items-center gap-2 flex-wrap">
                             <h5 class="text-xs sm:text-sm font-extrabold text-amber-950">
-                                Aksi Terkunci: Belum Masuk Waktu Jadwal Treatment
+                                Aksi Terkunci: Belum Masuk Waktu Jadwal Pengerjaan
                             </h5>
                             <span class="rounded-full bg-amber-200/80 text-amber-900 border border-amber-300 px-2 py-0.5 text-[10px] font-black">
                                 Terkunci
@@ -684,7 +684,7 @@
                             Jadwal pengerjaan ditetapkan pada <b>{{ $tglKerjaFormat }}</b> (pukul {{ $pemesanan->jadwalPenugasan?->jam_pengerjaan ?? '10:00' }} WITA). Form mulai pengerjaan baru aktif pada hari H jadwal tersebut.
                         </p>
                         <p class="text-[11px] text-amber-800 mt-1.5 italic bg-white/70 p-2.5 rounded-xl border border-amber-200 leading-relaxed">
-                            <b>Aturan Penjadwalan:</b> Apabila treatment dimajukan atas kesepakatan pelanggan (hubungi pelanggan melalui tombol WhatsApp di atas), Admin harus memperbarui tanggal jadwal pengerjaan di web admin terlebih dahulu agar kedua tanggal di laporan resmi sinkron.
+                            <b>Aturan Penjadwalan:</b> Apabila pengerjaan dimajukan atas kesepakatan pelanggan (hubungi pelanggan melalui tombol WhatsApp di atas), Admin harus memperbarui tanggal jadwal pengerjaan di web admin terlebih dahulu agar kedua tanggal di laporan resmi sinkron.
                         </p>
                     </div>
                 @elseif ($statusKerja === 'overdue')
@@ -699,7 +699,7 @@
                             </span>
                         </div>
                         <p class="text-xs text-rose-900 mt-1 leading-relaxed">
-                            Jadwal pengerjaan pada <b>{{ $tglKerjaFormat }}</b> telah terlewat dan pekerjaan belum dimulai. Form dikunci sementara agar tanggal treatment pada lembar laporan resmi tidak menyimpang.
+                            Jadwal pengerjaan pada <b>{{ $tglKerjaFormat }}</b> telah terlewat dan pekerjaan belum dimulai. Form dikunci sementara agar tanggal pengerjaan pada lembar laporan resmi tidak menyimpang.
                         </p>
                         <div class="mt-2 text-[11px] text-rose-800 bg-white/80 p-2.5 rounded-lg border border-rose-200 space-y-1">
                             <p class="font-bold text-rose-900">Petunjuk Teknisi:</p>
@@ -713,7 +713,7 @@
                 @else
                     {{-- Form Aktif (Hari H Sesuai Jadwal) --}}
                     <div class="inline-flex items-center rounded-lg bg-emerald-100 text-emerald-800 px-2.5 py-1 text-[11px] font-bold">
-                        <span>Hari H Pelaksanaan Treatment ({{ $tglKerjaFormat }})</span>
+                        <span>Hari H Pelaksanaan Pengerjaan ({{ $tglKerjaFormat }})</span>
                     </div>
 
                     <form action="{{ route('teknisi.pemesanan.kehadiran', $pemesanan->id_pemesanan) }}" method="POST" enctype="multipart/form-data" class="space-y-2.5 pt-2 border-t border-slate-200" onsubmit="showLoading(this)">
@@ -767,7 +767,7 @@
                 @if ($pemesanan->isPengerjaanLocked() || $tahapAktif < 4)
                     <span class="text-[11px] text-slate-400 font-semibold">Terkunci</span>
                 @else
-                    <span class="text-[11px] text-slate-500 font-semibold">After Treatment</span>
+                    <span class="text-[11px] text-slate-500 font-semibold">Pasca Pengerjaan</span>
                 @endif
             </div>
 
@@ -786,7 +786,7 @@
                 <div class="rounded-xl border border-amber-300 bg-amber-50 p-4 space-y-2">
                     <div class="flex items-center gap-2 flex-wrap">
                         <h5 class="text-xs sm:text-sm font-extrabold text-amber-950">
-                            Tahap Terkunci: Belum Masuk Waktu Jadwal Treatment
+                            Tahap Terkunci: Belum Masuk Waktu Jadwal Pengerjaan
                         </h5>
                         <span class="rounded-full bg-amber-200/80 text-amber-900 border border-amber-300 px-2 py-0.5 text-[10px] font-black">
                             Terkunci

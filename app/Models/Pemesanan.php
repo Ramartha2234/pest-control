@@ -512,7 +512,7 @@ class Pemesanan extends Model
             return 2;
         }
 
-        // Tahap 3: Mulai Pengerjaan (Treatment)
+        // Tahap 3: Mulai Pengerjaan
         // Jadwal pengerjaan harus sudah ada dan tidak boleh terkunci
         if (! $this->jadwalPenugasan?->tgl_pengerjaan || $this->isPengerjaanLocked()) {
             return 3;
@@ -600,7 +600,7 @@ class Pemesanan extends Model
     }
 
     /**
-     * Status kesesuaian waktu jadwal pengerjaan / treatment dengan hari ini.
+     * Status kesesuaian waktu jadwal pengerjaan dengan hari ini.
      *
      * @return 'on_time'|'too_early'|'overdue'|'no_schedule'
      */
@@ -642,7 +642,7 @@ class Pemesanan extends Model
     }
 
     /**
-     * Cek apakah aksi pengerjaan / treatment teknisi terkunci karena belum masuk waktu atau terlewat.
+     * Cek apakah aksi pengerjaan teknisi terkunci karena belum masuk waktu atau terlewat.
      */
     public function isPengerjaanLocked(): bool
     {

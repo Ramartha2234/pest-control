@@ -53,7 +53,7 @@ class UpdatePemesananRequest extends FormRequest
                 if ($statusPengerjaan === StatusPengerjaan::Ongoing->value && empty($this->input('tanggal_pengerjaan'))) {
                     $validator->errors()->add(
                         'tanggal_pengerjaan',
-                        'Tanggal pengerjaan/treatment wajib diisi jika status pengerjaan adalah On-going.'
+                        'Tanggal pengerjaan wajib diisi jika status pengerjaan adalah On-going.'
                     );
                 }
             },

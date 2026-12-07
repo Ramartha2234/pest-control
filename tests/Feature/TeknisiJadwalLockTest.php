@@ -229,8 +229,8 @@ test('4. teknisi tidak bisa mengunggah kehadiran treatment sebelum tanggal jadwa
     $this->actingAs($this->teknisi)
         ->get(route('teknisi.pemesanan.show', $pemesanan->id_pemesanan))
         ->assertSuccessful()
-        ->assertSee('Aksi Terkunci: Belum Masuk Waktu Jadwal Treatment')
-        ->assertSee('Tahap Terkunci: Belum Masuk Waktu Jadwal Treatment')
+        ->assertSee('Aksi Terkunci: Belum Masuk Waktu Jadwal Pengerjaan')
+        ->assertSee('Tahap Terkunci: Belum Masuk Waktu Jadwal Pengerjaan')
         ->assertSee('Form dokumen WO terkunci')
         ->assertSee('Form bukti pembayaran terkunci');
 
@@ -491,8 +491,8 @@ test('9. jika status pemesanan On-Going tapi jadwal pengerjaan ditetapkan di mas
     $this->actingAs($this->teknisi)
         ->get(route('teknisi.pemesanan.show', $pemesanan->id_pemesanan))
         ->assertSuccessful()
-        ->assertSee('Aksi Terkunci: Belum Masuk Waktu Jadwal Treatment')
-        ->assertSee('Tahap Terkunci: Belum Masuk Waktu Jadwal Treatment')
+        ->assertSee('Aksi Terkunci: Belum Masuk Waktu Jadwal Pengerjaan')
+        ->assertSee('Tahap Terkunci: Belum Masuk Waktu Jadwal Pengerjaan')
         ->assertDontSee('<span>Unggah Dokumen WO</span>', false)
         ->assertDontSee('<span>Unggah Bukti Pembayaran</span>', false);
 
@@ -863,7 +863,7 @@ test('14. saat pesanan On-Going dengan bukti pengerjaan lampau di-reschedule ke 
     $this->actingAs($this->admin)
         ->get(route('admin.pemesanan.show', $pemesanan->id_pemesanan))
         ->assertSuccessful()
-        ->assertSee('Ubah / Reschedule Jadwal Treatment')
+        ->assertSee('Ubah / Reschedule Jadwal Pengerjaan')
         ->assertDontSee('Samakan Jadwal ke Tanggal Realisasi');
 
     // Admin menekan Reschedule jadwal pengerjaan ke hari ini
@@ -880,7 +880,7 @@ test('14. saat pesanan On-Going dengan bukti pengerjaan lampau di-reschedule ke 
     $this->actingAs($this->admin)
         ->get(route('admin.pemesanan.show', $pemesanan->id_pemesanan))
         ->assertSuccessful()
-        ->assertDontSee('Ubah / Reschedule Jadwal Treatment')
+        ->assertDontSee('Ubah / Reschedule Jadwal Pengerjaan')
         ->assertDontSee('Samakan Jadwal ke Tanggal Realisasi')
         ->assertDontSee('Deviasi Jadwal');
 

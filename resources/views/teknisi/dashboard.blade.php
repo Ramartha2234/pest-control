@@ -13,7 +13,7 @@
                 </span>
                 <h2 class="text-xl sm:text-2xl font-black mt-1.5">{{ Auth::user()->nama }}</h2>
                 <p class="text-xs text-emerald-100 mt-1 max-w-lg leading-relaxed">
-                    Selamat bertugas. Cek jadwal survei & treatment hari ini dan segera tindak lanjuti pengajuan yang ditolak admin.
+                    Selamat bertugas. Cek jadwal survei & pengerjaan hari ini dan segera tindak lanjuti pengajuan yang ditolak admin.
                 </p>
             </div>
             <div class="hidden sm:block text-right">
@@ -43,7 +43,7 @@
         <div class="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 text-center shadow-sm">
             <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Hari Ini</span>
             <div class="text-2xl sm:text-3xl font-black text-emerald-600 mt-1">{{ $countHariIni }}</div>
-            <span class="block text-[10px] text-slate-400 mt-0.5 font-medium">Survei / Treatment</span>
+            <span class="block text-[10px] text-slate-400 mt-0.5 font-medium">Survei / Pengerjaan</span>
         </div>
 
         {{-- 2. Perlu Tindakan --}}
@@ -128,7 +128,7 @@
                                     {{ $task->jadwalPenugasan?->tgl_survei ? \Carbon\Carbon::parse($task->jadwalPenugasan->tgl_survei)->format('d M') : '-' }} ({{ $task->jadwalPenugasan?->jam_survei ?? '-' }})
                                 </div>
                                 <div class="bg-slate-50 p-2 rounded-xl text-[11px]">
-                                    <span class="block text-[10px] text-slate-400 uppercase font-bold">Treatment</span>
+                                    <span class="block text-[10px] text-slate-400 uppercase font-bold">Pengerjaan</span>
                                     {{ $task->jadwalPenugasan?->tgl_pengerjaan ? \Carbon\Carbon::parse($task->jadwalPenugasan->tgl_pengerjaan)->format('d M') : 'Menunggu' }}
                                     @if ($task->jadwalPenugasan?->jam_pengerjaan)
                                         ({{ $task->jadwalPenugasan->jam_pengerjaan }})
@@ -197,7 +197,7 @@
                                         @else
                                             @if ($item->statusWaktuPengerjaan() === 'overdue')
                                                 <span class="inline-flex items-center gap-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300 px-2 py-0.5 text-[10px] font-bold">
-                                                    Treatment Terlewat
+                                                    Pengerjaan Terlewat
                                                 </span>
                                             @elseif ($item->statusWaktuPengerjaan() === 'too_early')
                                                 <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 text-[10px] font-bold">
@@ -224,7 +224,7 @@
                                 </span>
                             </div>
                             <div>
-                                <span class="block text-[10px] text-slate-400 uppercase font-bold">Treatment</span>
+                                <span class="block text-[10px] text-slate-400 uppercase font-bold">Pengerjaan</span>
                                 <span class="font-semibold text-slate-800">
                                     {{ $item->jadwalPenugasan?->tgl_pengerjaan ? \Carbon\Carbon::parse($item->jadwalPenugasan->tgl_pengerjaan)->format('d M Y') : 'Menunggu' }}
                                     @if ($item->jadwalPenugasan?->jam_pengerjaan)

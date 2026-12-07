@@ -81,7 +81,7 @@
 
                         <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2 rounded-xl text-[11px]">
                             <div>
-                                <span class="block text-[10px] text-slate-400 uppercase font-bold">Jadwal Treatment</span>
+                                <span class="block text-[10px] text-slate-400 uppercase font-bold">Jadwal Pengerjaan</span>
                                 <span class="font-bold text-slate-800">
                                     {{ $item->jadwalPenugasan?->tgl_pengerjaan ? \Carbon\Carbon::parse($item->jadwalPenugasan->tgl_pengerjaan)->format('d M Y') : '-' }}
                                     ({{ $item->jadwalPenugasan?->jam_pengerjaan ?? '-' }})

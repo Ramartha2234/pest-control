@@ -70,7 +70,7 @@
                                 </div>
                                 <div>
                                     <h4 class="text-sm font-semibold text-white">Unduh Bukti Pekerjaan</h4>
-                                    <p class="text-xs text-gray-400">Dokumentasi hasil treatment yang rapi berupa foto bukti kerja siap unduh.</p>
+                                    <p class="text-xs text-gray-400">Dokumentasi hasil pengerjaan yang rapi berupa foto bukti kerja siap unduh.</p>
                                 </div>
                             </div>
                         </div>
@@ -177,7 +177,7 @@
                 {{-- Step 3 --}}
                 <div class="flex flex-col items-center text-center p-6 bg-white rounded-2xl border border-gray-100 shadow-sm">
                     <div class="flex h-12 w-12 items-center justify-center rounded-full bg-primary-500 text-white font-bold text-lg mb-4">3</div>
-                    <h3 class="font-bold text-gray-900">Survey & Treatment</h3>
+                    <h3 class="font-bold text-gray-900">Survei & Pengerjaan</h3>
                     <p class="mt-2 text-xs text-gray-500">Teknisi kami datang melakukan survei, pengerjaan, dan update status on-going.</p>
                 </div>
 

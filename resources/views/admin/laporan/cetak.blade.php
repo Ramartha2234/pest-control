@@ -533,7 +533,7 @@
                                 <td>
                                     <strong>{{ $item->jadwalPenugasan?->teknisi?->nama ?? 'N/A' }}</strong>
                                     <span style="display: block; font-size: 8.5px; color: #64748b; margin-top: 1px;">
-                                        Treatment: {{ $tglTreatmentSelesai ? $tglTreatmentSelesai->format('d/m/Y') : '-' }}
+                                        Pengerjaan: {{ $tglTreatmentSelesai ? $tglTreatmentSelesai->format('d/m/Y') : '-' }}
                                     </span>
                                 </td>
                                 <td style="text-align: right; font-weight: bold; color: #047857;">

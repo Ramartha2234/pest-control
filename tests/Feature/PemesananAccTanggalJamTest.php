@@ -256,10 +256,10 @@ test('saat terjadi deviasi jadwal dan realisasi treatment, web admin menampilkan
     // 1. Kunjungi show admin: Harus muncul peringatan deviasi jadwal
     $response = $this->actingAs($admin)->get(route('admin.pemesanan.show', $pemesanan->id_pemesanan));
     $response->assertSuccessful();
-    $response->assertSee('Peringatan: Deviasi Tanggal Realisasi Treatment Berbeda dengan Jadwal Awal');
+    $response->assertSee('Catatan: Deviasi Tanggal Realisasi Pengerjaan Berbeda dengan Jadwal Awal');
     $response->assertSee('2 Hari Lebih Cepat');
     $response->assertSee('Samakan Jadwal ke Tanggal Realisasi');
-    $response->assertSee('Petunjuk Sinkronisasi Lembar Laporan');
+    $response->assertSee('Realisasi pengerjaan:');
     $response->assertSee('Deviasi Jadwal');
 
     // 2. Lakukan sinkronisasi jadwal melalui ubahJadwal
@@ -281,7 +281,7 @@ test('saat terjadi deviasi jadwal dan realisasi treatment, web admin menampilkan
     // 3. Setelah disinkronkan, peringatan deviasi hilang
     $responseAfter = $this->actingAs($admin)->get(route('admin.pemesanan.show', $pemesanan->id_pemesanan));
     $responseAfter->assertSuccessful();
-    $responseAfter->assertDontSee('Peringatan: Deviasi Tanggal Realisasi Treatment Berbeda dengan Jadwal Awal');
+    $responseAfter->assertDontSee('Catatan: Deviasi Tanggal Realisasi Pengerjaan Berbeda dengan Jadwal Awal');
 });
 
 test('pada lembar cetak laporan dan index laporan, tanggal treatment dan tanggal selesai ditampilkan sama persis', function () {
@@ -350,7 +350,7 @@ test('pada lembar cetak laporan dan index laporan, tanggal treatment dan tanggal
     $indexResponse->assertSee('AMB-LAP-001');
     $indexResponse->assertSee('Selesai: 10 Nov 2026');
     $indexResponse->assertSee('10/11/2026'); // Tanggal treatment disamakan dengan tgl selesainya (10 Nov 2026)
-    $indexResponse->assertDontSee('Treatment: 12/11/2026');
+    $indexResponse->assertDontSee('Pengerjaan: 12/11/2026');
 
     // 2. Cek cetak lembar dokumen resmi (PDF view)
     $cetakResponse = $this->actingAs($admin)->get(route('admin.laporan.cetak', [
@@ -361,6 +361,6 @@ test('pada lembar cetak laporan dan index laporan, tanggal treatment dan tanggal
     $cetakResponse->assertSuccessful();
     $cetakResponse->assertSee('AMB-LAP-001');
     $cetakResponse->assertSee('Selesai: 10 Nov 2026');
-    $cetakResponse->assertSee('Treatment: 10/11/2026');
-    $cetakResponse->assertDontSee('Treatment: 12/11/2026');
+    $cetakResponse->assertSee('Pengerjaan: 10/11/2026');
+    $cetakResponse->assertDontSee('Pengerjaan: 12/11/2026');
 });

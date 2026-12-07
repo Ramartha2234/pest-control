@@ -153,7 +153,7 @@
         </div>
     @endif
 
-    {{-- Banner Peringatan Jadwal Treatment Terlewat (Aksi Teknisi Terkunci) --}}
+    {{-- Banner Peringatan Jadwal Pengerjaan Terlewat (Aksi Teknisi Terkunci) --}}
     @if ($isKerjaOverdueIncomplete)
         <div class="rounded-2xl border border-rose-300 bg-rose-50/90 p-4 shadow-sm space-y-2">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -173,7 +173,7 @@
                             </span>
                         </div>
                         <p class="text-[11px] text-rose-900 mt-0.5">
-                            Jadwal treatment tercatat: <b>{{ $jadwalDisplayDate }}</b> telah terlewat. Form teknisi terkunci sampai tanggal jadwal diselaraskan ke tanggal pengerjaan baru.
+                            Jadwal pengerjaan tercatat: <b>{{ $jadwalDisplayDate }}</b> telah terlewat. Form teknisi terkunci sampai tanggal jadwal diselaraskan ke tanggal pengerjaan baru.
                         </p>
                     </div>
                 </div>
@@ -187,7 +187,7 @@
                             <svg class="w-4 h-4 text-white shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
-                            <span class="text-white font-bold" style="color: #ffffff !important;">Ubah / Reschedule Jadwal Treatment</span>
+                            <span class="text-white font-bold" style="color: #ffffff !important;">Ubah / Reschedule Jadwal Pengerjaan</span>
                         </button>
                     </div>
                 @endif
@@ -195,7 +195,7 @@
         </div>
     @endif
 
-    {{-- Peringatan Deviasi Jadwal vs Realisasi Treatment --}}
+    {{-- Peringatan Deviasi Jadwal vs Realisasi Pengerjaan --}}
     @if ($isDeviasiJadwal)
         <div class="rounded-2xl border border-amber-300 bg-amber-50/90 p-4 shadow-sm space-y-2">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -208,7 +208,7 @@
                     <div>
                         <div class="flex items-center gap-2">
                             <h5 class="text-xs sm:text-sm font-bold text-amber-950">
-                                Catatan: Deviasi Tanggal Realisasi Treatment Berbeda dengan Jadwal Awal
+                                Catatan: Deviasi Tanggal Realisasi Pengerjaan Berbeda dengan Jadwal Awal
                             </h5>
                             <span class="rounded-full px-2 py-0.5 text-[10px] font-bold {{ $diffHariKerja > 0 ? 'bg-sky-100 text-sky-800 border border-sky-200' : 'bg-rose-100 text-rose-800 border border-rose-200' }}">
                                 {{ $diffHariKerja > 0 ? abs($diffHariKerja) . ' Hari Lebih Cepat' : abs($diffHariKerja) . ' Hari Terlambat' }}
@@ -887,7 +887,7 @@
                                     </a>
                                 </div>
                                 <div class="flex items-center justify-between text-[11px]">
-                                    <span class="text-gray-500">Preview Kehadiran Treatment</span>
+                                    <span class="text-gray-500">Preview Kehadiran Pengerjaan</span>
                                     <a href="{{ route('dokumen.kehadiran', $latestBuktiPengerjaan->id_bukti_kehadiran) }}" target="_blank" class="font-bold text-primary-700 underline">Unduh / Tab Baru</a>
                                 </div>
                             </div>
@@ -931,7 +931,7 @@
                     <div class="rounded-xl bg-gray-50 p-4 text-xs space-y-2">
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
-                                <span class="text-gray-400 font-semibold block">Tanggal Treatment Diajukan</span>
+                                <span class="text-gray-400 font-semibold block">Tanggal Pengerjaan Diajukan</span>
                                 <span class="font-bold text-gray-800">{{ \Carbon\Carbon::parse($latestSurvei->tgl_pengerjaan_diajukan)->format('d M Y') }}</span>
                             </div>
                             <div>
@@ -1007,7 +1007,7 @@
                                             Setujui (Jadwal Bentrok)
                                         </button>
                                     @else
-                                        <button type="submit" name="aksi" value="setujui" class="px-5 py-2 rounded-xl bg-emerald-600 font-bold text-xs sm:text-sm text-white hover:bg-emerald-700 shadow-sm transition">Setujui & Perbarui Jadwal Treatment</button>
+                                        <button type="submit" name="aksi" value="setujui" class="px-5 py-2 rounded-xl bg-emerald-600 font-bold text-xs sm:text-sm text-white hover:bg-emerald-700 shadow-sm transition">Setujui & Perbarui Jadwal Pengerjaan</button>
                                     @endif
                                 </div>
                             </form>
@@ -1270,7 +1270,7 @@
 
                     <div class="pt-2 border-t border-gray-100">
                         <div class="flex items-center justify-between">
-                            <span class="text-gray-400 font-semibold block">Jadwal Pengerjaan (Treatment)</span>
+                            <span class="text-gray-400 font-semibold block">Jadwal Pengerjaan</span>
                             @if ($isDeviasiJadwal)
                                 <span class="rounded-full px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
                                     Deviasi Jadwal
@@ -1298,7 +1298,7 @@
                         @if ($bentrokTreatmentAktif)
                             <div class="mt-1 text-[11px] text-rose-800 bg-rose-50 p-2 rounded-lg border border-rose-200">
                                 <b>Jadwal Bentrok:</b> Teknisi memiliki pekerjaan lain di pesanan <b>{{ $bentrokTreatmentAktif->pemesanan?->kode_pemesanan ?? '#'.$bentrokTreatmentAktif->id_pemesanan }}</b> pada waktu yang sama.
-                                @if (in_array($pemesanan->status_pengerjaan, ['Menunggu Treatment', 'Treatment Berlangsung', 'Menunggu Konfirmasi']))
+                                @if (! in_array($pemesanan->status_pengerjaan, ['Done', 'Cancel']))
                                     <button type="button" onclick="document.getElementById('modal-ubah-jadwal').classList.remove('hidden')" class="font-bold text-rose-700 underline block mt-0.5">
                                         Ubah / Reschedule Jadwal &rarr;
                                     </button>
@@ -1375,7 +1375,7 @@
 
     <div id="modal-ubah-jadwal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl space-y-4 my-8">
-            <h3 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-3">Ubah Jadwal Survei / Treatment</h3>
+            <h3 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-3">Ubah Jadwal Survei / Pengerjaan</h3>
             <form action="{{ route('admin.pemesanan.ubah-jadwal', $pemesanan->id_pemesanan) }}" method="POST" class="space-y-4 text-xs">
                 @csrf
                 
@@ -1483,9 +1483,9 @@
                     </div>
                 </div>
 
-                {{-- Group 2: Jadwal Pengerjaan (Treatment) --}}
+                {{-- Group 2: Jadwal Pengerjaan --}}
                 <div class="rounded-xl border border-gray-100 bg-gray-50/60 p-3.5 space-y-2">
-                    <span class="font-bold text-gray-800 text-[11px] uppercase tracking-wider block">2. Jadwal Pengerjaan (Treatment)</span>
+                    <span class="font-bold text-gray-800 text-[11px] uppercase tracking-wider block">2. Jadwal Pengerjaan</span>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         {{-- Tanggal Pengerjaan --}}
                         <div class="relative picker-container" id="container_modal_tgl_pengerjaan">

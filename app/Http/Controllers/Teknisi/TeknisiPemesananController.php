@@ -57,7 +57,7 @@ class TeknisiPemesananController extends Controller
         // 3. Tugas On-Going
         $tugasOngoing = $activeOrders->where('status_pengerjaan', 'On-Going');
 
-        // 4. Jadwal terdekat (Survei atau Treatment mendatang)
+        // 4. Jadwal terdekat (Survei atau Pengerjaan mendatang)
         $jadwalTerdekat = Pemesanan::whereHas('jadwalPenugasan', fn ($q) => $q->where('id_teknisi', $teknisiId))
             ->whereNotIn('status_pengerjaan', ['Done', 'Cancel'])
             ->leftJoin('jadwal_penugasan', 'pemesanan.id_pemesanan', '=', 'jadwal_penugasan.id_pemesanan')
@@ -278,7 +278,7 @@ class TeknisiPemesananController extends Controller
                     : '-';
 
                 return redirect()->route('teknisi.pemesanan.show', $pemesanan->id_pemesanan)
-                    ->with('error', "Aksi terkunci: Belum masuk waktu jadwal pengerjaan/treatment ({$tglJadwal}). Pekerjaan belum dapat dimulai sebelum tanggal jadwal. Jika dimajukan atas permintaan pelanggan, hubungi Admin untuk mengubah jadwal di sistem terlebih dahulu.");
+                    ->with('error', "Aksi terkunci: Belum masuk waktu jadwal pengerjaan ({$tglJadwal}). Pekerjaan belum dapat dimulai sebelum tanggal jadwal. Jika dimajukan atas permintaan pelanggan, hubungi Admin untuk mengubah jadwal di sistem terlebih dahulu.");
             }
 
             if ($statusKerja === 'overdue') {
@@ -440,7 +440,7 @@ class TeknisiPemesananController extends Controller
 
             if ($statusKerja === 'too_early') {
                 return redirect()->route('teknisi.pemesanan.show', $pemesanan->id_pemesanan)
-                    ->with('error', "Aksi terkunci: Belum masuk waktu jadwal treatment ({$tglJadwal}). Dokumen Work Order hanya dapat diunggah pada hari H pelaksanaan jadwal.");
+                    ->with('error', "Aksi terkunci: Belum masuk waktu jadwal pengerjaan ({$tglJadwal}). Dokumen Work Order hanya dapat diunggah pada hari H pelaksanaan jadwal.");
             }
 
             return redirect()->route('teknisi.pemesanan.show', $pemesanan->id_pemesanan)
@@ -521,7 +521,7 @@ class TeknisiPemesananController extends Controller
 
             if ($statusKerja === 'too_early') {
                 return redirect()->route('teknisi.pemesanan.show', $pemesanan->id_pemesanan)
-                    ->with('error', "Aksi terkunci: Belum masuk waktu jadwal treatment ({$tglJadwal}). Bukti pembayaran hanya dapat diunggah pada hari H pelaksanaan jadwal.");
+                    ->with('error', "Aksi terkunci: Belum masuk waktu jadwal pengerjaan ({$tglJadwal}). Bukti pembayaran hanya dapat diunggah pada hari H pelaksanaan jadwal.");
             }
 
             return redirect()->route('teknisi.pemesanan.show', $pemesanan->id_pemesanan)
