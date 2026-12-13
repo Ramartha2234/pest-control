@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Pengaturan;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -21,6 +22,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if ($this->app->isProduction() || str_contains((string) $this->app['request']->header('X-Forwarded-Proto'), 'https')) {
+            URL::forceScheme('https');
+        }
+
         try {
             if (Schema::hasTable('pengaturan')) {
                 $settings = Pengaturan::all()->pluck('nilai', 'kunci');

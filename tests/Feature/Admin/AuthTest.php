@@ -1,10 +1,12 @@
 <?php
 
 use App\Models\User;
+use App\Providers\AppServiceProvider;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Session\TokenMismatchException;
+use Illuminate\Support\Facades\URL;
 
 uses(RefreshDatabase::class);
 
@@ -84,4 +86,31 @@ test('token mismatch exception redirects back with error message', function () {
 
     expect($response->isRedirect())->toBeTrue();
     expect($session->get('error'))->toContain('kedaluwarsa');
+});
+
+test('login page renders https form action and asset urls behind railway reverse proxy', function () {
+    $response = $this->withHeaders([
+        'X-Forwarded-Proto' => 'https',
+        'X-Forwarded-Host' => 'pest-control.up.railway.app',
+        'X-Forwarded-Port' => '443',
+    ])->get('/login');
+
+    $response->assertSuccessful()
+        ->assertSee('action="https://pest-control.up.railway.app/login"', false)
+        ->assertSee('src="https://pest-control.up.railway.app/images/logo.png"', false);
+});
+
+test('app service provider forces https scheme in production environment', function () {
+    $originalEnv = app()->environment();
+
+    try {
+        app()['env'] = 'production';
+        (new AppServiceProvider(app()))->boot();
+
+        expect(route('login.post'))->toStartWith('https://')
+            ->and(asset('images/logo.png'))->toStartWith('https://');
+    } finally {
+        app()['env'] = $originalEnv;
+        URL::forceScheme(null);
+    }
 });
